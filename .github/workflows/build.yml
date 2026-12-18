@@ -81,8 +81,14 @@ jobs:
       run: |
         expected="$(jq -er '.sdk.version' global.json)"
         actual="$(dotnet --version)"
-        if [ "$actual" != "$expected" ]; then
-          echo "::error::Expected .NET SDK $expected, found $actual"
+        expected_family="${expected%.*}"
+        if [[ "$actual" != "$expected_family."* ]]; then
+          echo "::error::Expected .NET SDK $expected_family.x or newer in the same major/minor, found $actual"
+          exit 1
+        fi
+        lowest="$(printf '%s\n' "$expected" "$actual" | sort -V | head -n1)"
+        if [ "$lowest" != "$expected" ]; then
+          echo "::error::Expected .NET SDK $expected or newer, found $actual"
           exit 1
         fi
         echo "Using .NET SDK $actual"

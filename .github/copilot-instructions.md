@@ -10,7 +10,7 @@ Always reference these instructions first and fallback to search or bash command
 
 - Install the [.NET 10 LTS SDK](https://dotnet.microsoft.com/download/dotnet/10.0). Root `global.json` selects .NET 10 and allows newer stable .NET 10 SDKs locally. Run `dotnet --version` from the repository root to verify the selection.
 - Install Docker Desktop or Podman for container resources and the [Aspire CLI](https://aspire.dev/get-started/install-cli/) for lessons that use `aspire` commands. Follow the relevant lesson for version-specific setup.
-- CI installs the exact SDK in `global.json` into a job-local directory and builds `start`, `complete`, and all lesson solutions (02–15). This build-only workflow does not need the Aspire CLI or Docker. If a job needs the CLI, install a compatible, explicitly pinned `Aspire.Cli` version using `dotnet tool install --global Aspire.Cli --version <version>`, then run `aspire --version` before using it.
+- CI installs the SDK specified in `global.json` into a job-local directory, accepts newer stable SDKs in the same .NET release as allowed by `global.json`, and builds `start`, `complete`, and all lesson solutions (02–15). This build-only workflow does not need the Aspire CLI or Docker. If a job needs the CLI, install a compatible, explicitly pinned `Aspire.Cli` version using `dotnet tool install --global Aspire.Cli --version <version>`, then run `aspire --version` before using it.
 
 ### Build Commands
 
