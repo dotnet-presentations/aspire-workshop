@@ -28,5 +28,5 @@
 	},
 	"onCreateCommand": "dotnet new install Aspire.ProjectTemplates::13.0.0 --force && dotnet tool install -g Aspire.Cli",
 	"postStartCommand": "dotnet dev-certs https --trust",
-	"postCreateCommand": "find **/*.sln -exec dotnet restore {} \\;"
+	"postCreateCommand": "find start complete workshop -type f \\( -name '*.sln' -o -name '*.slnx' \\) -exec sh -c 'for solution do dotnet restore \"$solution\" || exit $?; done' sh {} +"
 }
