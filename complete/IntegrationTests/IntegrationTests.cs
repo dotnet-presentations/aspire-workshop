@@ -1,4 +1,5 @@
 using System.Net.Http.Json;
+using System.Text.Json;
 
 namespace MyWeatherHub.Tests;
 
@@ -58,6 +59,16 @@ public class IntegrationTests
         response.EnsureSuccessStatusCode();
         var content = await response.Content.ReadAsStringAsync();
         Assert.IsTrue(content.Contains("MyWeatherHub"));
+
+        foreach (var resourceName in new[] { "api", "myweatherhub" })
+        {
+            using var probeClient = app.CreateHttpClient(resourceName, "healthchecks");
+            using var probeResponse = await probeClient.GetAsync("/health");
+            Assert.AreEqual("application/json", probeResponse.Content.Headers.ContentType?.MediaType, resourceName);
+
+            var report = await probeResponse.Content.ReadFromJsonAsync<JsonElement>();
+            Assert.IsTrue(report.TryGetProperty("entries", out _), resourceName);
+        }
     }
 }
 
