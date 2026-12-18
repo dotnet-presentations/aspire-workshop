@@ -2,7 +2,7 @@
 
 Come learn all about [Aspire](https://aspire.dev/), a cloud ready stack for building observable, production ready, distributed applications.​ Aspire can be added to any application regardless of the size and scale to help you build better applications faster.​
 
-This workshop uses **Aspire 13** and is designed for **.NET 10** (**.NET 8** and **.NET 9** are also supported).
+This workshop uses **Aspire 13** and requires the **.NET 10 LTS SDK**.
 
 Aspire streamlines app development with:
 
@@ -54,8 +54,9 @@ This Aspire workshop is part of the [Let's Learn .NET](https://aka.ms/letslearnd
 
 Before starting this workshop, ensure you have:
 
-- [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) (recommended) or [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0)
+- [.NET 10 LTS SDK](https://dotnet.microsoft.com/download/dotnet/10.0). See [`global.json`](./global.json) for the minimum SDK version; newer stable .NET 10 SDKs are supported. Run `dotnet --version` from the repository root to verify the selected SDK.
 - [Visual Studio 2026](https://visualstudio.microsoft.com/vs/) or [Visual Studio Code](https://code.visualstudio.com/) with the C# extension
+- [Aspire CLI](https://aspire.dev/get-started/install-cli/) for lesson steps that use `aspire` commands. It isn't required to build the solutions.
 - [Docker Desktop](https://www.docker.com/products/docker-desktop/) (for containerized resources)
 	- [Podman](https://podman.io/) will work also
 

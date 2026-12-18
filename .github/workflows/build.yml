@@ -11,17 +11,25 @@ on:
     - '**.cs'
     - '**.csproj'
     - '**.razor'
+    - '**.sln'
+    - '**.slnx'
+    - 'global.json'
+    - '.github/workflows/build.yml'
   pull_request:
     branches: [ "main" ]
     paths:
     - '**.cs'
     - '**.csproj'
     - '**.razor'
+    - '**.sln'
+    - '**.slnx'
+    - 'global.json'
+    - '.github/workflows/build.yml'
 
 jobs:
   build:
 
-    name: Build Projects
+    name: Build ${{ matrix.project-name }}
     runs-on: ubuntu-latest
 
     strategy:
@@ -46,12 +54,43 @@ jobs:
           project-path: "workshop/Lesson-07-Database/code/MyWeatherHub.sln"
         - project-name: "lesson-08-integration-testing"
           project-path: "workshop/Lesson-08-Integration-Testing/code/MyWeatherHub.sln"
+        - project-name: "lesson-09-deployment"
+          project-path: "workshop/Lesson-09-Deployment/code/MyWeatherHub.sln"
+        - project-name: "lesson-10-container-management"
+          project-path: "workshop/Lesson-10-Container-Management/code/MyWeatherHub.sln"
+        - project-name: "lesson-11-azure-integrations"
+          project-path: "workshop/Lesson-11-Azure-Integrations/code/MyWeatherHub.sln"
+        - project-name: "lesson-12-custom-commands"
+          project-path: "workshop/Lesson-12-Custom-Commands/code/MyWeatherHub.sln"
+        - project-name: "lesson-13-health-checks"
+          project-path: "workshop/Lesson-13-HealthChecks/code/MyWeatherHub.sln"
+        - project-name: "lesson-14-github-models-integration"
+          project-path: "workshop/Lesson-14-GitHub-Models-Integration/code/MyWeatherHub.sln"
+        - project-name: "lesson-15-docker-integration"
+          project-path: "workshop/Lesson-15-Docker-Integration/code/MyWeatherHub.sln"
 
     steps:
     - uses: actions/checkout@v4
     - name: Setup .NET
       uses: actions/setup-dotnet@v4
+      env:
+        DOTNET_INSTALL_DIR: ${{ runner.temp }}/workshop-dotnet
       with:
-        dotnet-version: 9.0.x
+        global-json-file: global.json
+    - name: Verify .NET SDK
+      run: |
+        expected="$(jq -er '.sdk.version' global.json)"
+        actual="$(dotnet --version)"
+        expected_family="${expected%.*}"
+        if [[ "$actual" != "$expected_family."* ]]; then
+          echo "::error::Expected .NET SDK $expected_family.x or newer in the same major/minor, found $actual"
+          exit 1
+        fi
+        lowest="$(printf '%s\n' "$expected" "$actual" | sort -V | head -n1)"
+        if [ "$lowest" != "$expected" ]; then
+          echo "::error::Expected .NET SDK $expected or newer, found $actual"
+          exit 1
+        fi
+        echo "Using .NET SDK $actual"
     - name: Build ${{ matrix.project-name }}
       run: dotnet build "${{ matrix.project-path }}"

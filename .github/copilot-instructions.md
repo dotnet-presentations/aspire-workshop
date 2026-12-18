@@ -8,11 +8,9 @@ Always reference these instructions first and fallback to search or bash command
 
 ### Prerequisites and Setup
 
-- Install .NET 9 SDK: `curl -sSL https://dot.net/v1/dotnet-install.sh | bash /dev/stdin --version latest --channel 9.0`
-- Set PATH: `export PATH="/home/runner/.dotnet:$PATH"`
-- Install Docker Desktop or Podman for container resources
-- Install Aspire CLI: `dotnet tool install -g Aspire.Cli`
-- Install Aspire templates: `dotnet new install Aspire.ProjectTemplates::9.5.0 --force`
+- Install the [.NET 10 LTS SDK](https://dotnet.microsoft.com/download/dotnet/10.0). Root `global.json` selects .NET 10 and allows newer stable .NET 10 SDKs locally. Run `dotnet --version` from the repository root to verify the selection.
+- Install Docker Desktop or Podman for container resources and the [Aspire CLI](https://aspire.dev/get-started/install-cli/) for lessons that use `aspire` commands. Follow the relevant lesson for version-specific setup.
+- CI installs the SDK specified in `global.json` into a job-local directory, accepts newer stable SDKs in the same .NET release as allowed by `global.json`, and builds `start`, `complete`, and all lesson solutions (02–15). This build-only workflow does not need the Aspire CLI or Docker. If a job needs the CLI, install a compatible, explicitly pinned `Aspire.Cli` version using `dotnet tool install --global Aspire.Cli --version <version>`, then run `aspire --version` before using it.
 
 ### Build Commands
 
@@ -114,11 +112,11 @@ The `workshop/` folder contains 15 modules covering:
 
 ## Technology Stack
 
-- **.NET 9** with C# for all projects
+- **.NET 10 LTS** with C# for all projects
 - **Blazor Server** for web frontend
 - **ASP.NET Core** for API
 - **National Weather Service API** for weather data
-- **.NET Aspire 9.5** for orchestration and observability
+- **Aspire 13** in the checked-in AppHosts for orchestration and observability
 - **Redis** for caching (complete solution)
 - **PostgreSQL** for database (complete solution)
 - **GitHub Models** for AI integration (complete solution)
@@ -137,7 +135,7 @@ The `workshop/` folder contains 15 modules covering:
 - **AppHost fails to start**: Ensure Docker is running and no port conflicts
 - **Integration tests fail**: Normal in CI environments without full Docker setup
 - **API returns empty responses**: Check that zones.json exists in Api/wwwroot
-- **Build errors on .NET 8**: Install .NET 9 SDK as shown in prerequisites
+- **SDK resolution errors**: Install a supported .NET 10 SDK as shown in prerequisites
 - **Containers not starting**: Check Docker Desktop is running and has sufficient resources
 
 The workshop teaches cloud-native development patterns using Aspire's orchestration, service discovery, telemetry, and integration capabilities in a practical weather application scenario.
