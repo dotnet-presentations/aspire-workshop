@@ -1,10 +1,12 @@
+using Aspire.Hosting.Dotnet;
+
 namespace Aspire.Hosting;
 
 public static class ApiCommandExtenions
 {
 
-	public static IResourceBuilder<ProjectResource> WithApiCacheInvalidation(
-			this IResourceBuilder<ProjectResource> builder,
+	public static IResourceBuilder<DotnetProjectResource> WithApiCacheInvalidation(
+			this IResourceBuilder<DotnetProjectResource> builder,
 			IResourceBuilder<ParameterResource> invalidationKey)
 	{
 
@@ -15,12 +17,11 @@ public static class ApiCommandExtenions
 				commandOptions: new HttpCommandOptions
 				{
 					Description = "Invalidates the API cache by removing all output cache.",
-					PrepareRequest = (context) =>
+					PrepareRequest = async (context) =>
 					{
-						var key = invalidationKey.Resource.Value;
+						var key = await invalidationKey.Resource.GetValueAsync(context.CancellationToken);
 						context.Request.Headers.Add("X-CacheInvalidation-Key",
 							$"Key: {key}");
-						return Task.CompletedTask;
 					},
 					Method = HttpMethod.Post,
 					IconName = "DocumentLightning",

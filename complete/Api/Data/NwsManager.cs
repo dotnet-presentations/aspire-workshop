@@ -176,8 +176,7 @@ namespace Microsoft.Extensions.DependencyInjection
 				return TypedResults.Ok(zones);
 			})
 					.CacheOutput(policy => policy.Expire(TimeSpan.FromHours(1)))
-					.WithName("GetZones")
-					.WithOpenApi();
+					.WithName("GetZones");
 
 			app.MapGet("/forecast/{zoneId}", async Task<Results<Ok<Api.Forecast[]>, NotFound>> (Api.NwsManager manager, string zoneId) =>
 			{
@@ -192,8 +191,7 @@ namespace Microsoft.Extensions.DependencyInjection
 				}
 			})
 					.CacheOutput(policy => policy.Expire(TimeSpan.FromMinutes(15)).SetVaryByRouteValue("zoneId"))
-					.WithName("GetForecastByZone")
-					.WithOpenApi();
+					.WithName("GetForecastByZone");
 
 			app.MapPost("/cache/invalidate", static async (
 					[FromHeader(Name = "X-CacheInvalidation-Key")] string? header,

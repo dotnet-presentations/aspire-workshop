@@ -48,7 +48,8 @@ internal static class RedisResourceBuilderExtensions
 	private static ResourceCommandState OnUpdateResourceState(
 			UpdateCommandStateContext context)
 	{
-		var logger = context.ServiceProvider.GetRequiredService<ILogger<Program>>();
+		var logger = context.Services.GetRequiredService<ILoggerFactory>()
+			.CreateLogger("Aspire.Hosting.Redis");
 
 		if (logger.IsEnabled(LogLevel.Information))
 		{

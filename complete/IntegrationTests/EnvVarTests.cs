@@ -1,4 +1,5 @@
 using Aspire.Hosting;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace MyWeatherHub.Tests;
 
@@ -14,10 +15,14 @@ public class EnvVarTests
         var frontend = (IResourceWithEnvironment)appHost.Resources
             .Single(static r => r.Name == "myweatherhub");
 
-        var envVars = await frontend.GetEnvironmentVariableValuesAsync(
+        var executionContext = new DistributedApplicationExecutionContext(
             DistributedApplicationOperation.Publish);
+        var result = await ExecutionConfigurationBuilder
+            .Create(frontend)
+            .WithEnvironmentVariablesConfig()
+            .BuildAsync(executionContext, NullLogger.Instance);
 
-        CollectionAssert.Contains(envVars,
+        CollectionAssert.Contains(result.EnvironmentVariables.ToArray(),
             new KeyValuePair<string, string>(
                 key: "services__api__https__0",
                 value: "{api.bindings.https.url}"));

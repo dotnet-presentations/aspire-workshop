@@ -8,13 +8,21 @@ var cache = builder.AddRedis("cache")
 
 var weatherApi = builder.AddExternalService("weather-api", "https://api.weather.gov");
 
-var api = builder.AddProject<Projects.Api>("api")
+var api = builder.AddDotnetProject("api", "../Api/Api.csproj")
 	.WithApiCacheInvalidation(invalidationKey)
 	.WithReference(weatherApi)
 	.WithReference(cache);
 
 var postgres = builder.AddPostgres("postgres")
-								.WithDataVolume(isReadOnly: false);
+	.WithImageTag("17.6");
+
+if (!string.Equals(
+		builder.Configuration["UsePostgresDataVolume"],
+		"false",
+		StringComparison.OrdinalIgnoreCase))
+{
+	postgres.WithDataVolume(isReadOnly: false);
+}
 
 var weatherDb = postgres.AddDatabase("weatherdb");
 
@@ -26,7 +34,7 @@ var itTools = builder.AddContainer("it-tools", "corentinth/it-tools")
 // Add GitHub Models integration
 var githubModel = builder.AddGitHubModel("chat-model", "gpt-4o-mini");
 
-var web = builder.AddProject<Projects.MyWeatherHub>("myweatherhub")
+var web = builder.AddDotnetProject("myweatherhub", "../MyWeatherHub/MyWeatherHub.csproj")
 								 .WithReference(api)
 								 .WithReference(weatherDb)
 								 .WithReference(githubModel)

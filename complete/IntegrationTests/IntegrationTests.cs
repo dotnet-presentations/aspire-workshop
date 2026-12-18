@@ -9,7 +9,7 @@ public class IntegrationTests
     public async Task TestApiGetZones()
     {
         var appHost = await DistributedApplicationTestingBuilder
-            .CreateAsync<Projects.AppHost>();
+            .CreateAsync<Projects.AppHost>(["UsePostgresDataVolume=false"]);
 
         appHost.Services.ConfigureHttpClientDefaults(clientBuilder =>
         {
@@ -18,12 +18,12 @@ public class IntegrationTests
 
         await using var app = await appHost.BuildAsync();
         var resourceNotificationService = app.Services.GetRequiredService<ResourceNotificationService>();
-        await app.StartAsync();
+        await app.StartAsync().WaitAsync(TimeSpan.FromSeconds(180));
 
         var httpClient = app.CreateHttpClient("api");
 
         await resourceNotificationService
-            .WaitForResourceAsync("api", KnownResourceStates.Running)
+            .WaitForResourceHealthyAsync("api")
             .WaitAsync(TimeSpan.FromSeconds(30));
 
         var response = await httpClient.GetAsync("/zones");
@@ -37,7 +37,7 @@ public class IntegrationTests
     public async Task TestWebAppHomePage()
     {
         var appHost = await DistributedApplicationTestingBuilder
-            .CreateAsync<Projects.AppHost>();
+            .CreateAsync<Projects.AppHost>(["UsePostgresDataVolume=false"]);
 
         appHost.Services.ConfigureHttpClientDefaults(clientBuilder =>
         {
@@ -46,12 +46,12 @@ public class IntegrationTests
 
         await using var app = await appHost.BuildAsync();
         var resourceNotificationService = app.Services.GetRequiredService<ResourceNotificationService>();
-        await app.StartAsync();
+        await app.StartAsync().WaitAsync(TimeSpan.FromSeconds(180));
 
         var httpClient = app.CreateHttpClient("myweatherhub");
 
         await resourceNotificationService
-            .WaitForResourceAsync("myweatherhub", KnownResourceStates.Running)
+            .WaitForResourceHealthyAsync("myweatherhub")
             .WaitAsync(TimeSpan.FromSeconds(30));
 
         var response = await httpClient.GetAsync("/");
