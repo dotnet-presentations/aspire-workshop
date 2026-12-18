@@ -200,7 +200,8 @@ else if (SelectedZone != null && !string.IsNullOrEmpty(Error))
 
 		if (string.IsNullOrEmpty(Error))
 		{
-			Summary = await Summarizer.SummarizeForecastAsync(Forecast.FirstOrDefault().DetailedForecast);
+			var detailedForecast = Forecast?.FirstOrDefault()?.DetailedForecast;
+			Summary = await Summarizer.SummarizeForecastAsync(detailedForecast ?? "No detailed forecast is available.");
 		} 
 	}
 

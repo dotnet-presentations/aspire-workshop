@@ -1,4 +1,6 @@
 using Aspire.Hosting.Lifecycle;
+using Aspire.Hosting.Dotnet;
+using Aspire.Hosting.Eventing;
 using System.Diagnostics;
 
 namespace Aspire.Hosting;
@@ -36,14 +38,14 @@ public class HealthChecksUIResource(string name) : ContainerResource(name), IRes
 /// <summary>
 /// Represents a project to be monitored by a <see cref="HealthChecksUIResource"/>.
 /// </summary>
-public class MonitoredProject(IResourceBuilder<ProjectResource> project, string endpointName, string probePath)
+public class MonitoredProject(IResourceBuilder<DotnetProjectResource> project, string endpointName, string probePath)
 {
 	private string? _name;
 
 	/// <summary>
 	/// The project to be monitored.
 	/// </summary>
-	public IResourceBuilder<ProjectResource> Project { get; } = project ?? throw new ArgumentNullException(nameof(project));
+	public IResourceBuilder<DotnetProjectResource> Project { get; } = project ?? throw new ArgumentNullException(nameof(project));
 
 	/// <summary>
 	/// The name of the endpoint the project serves health check details from. If it doesn't exist it will be added.
@@ -65,13 +67,50 @@ public class MonitoredProject(IResourceBuilder<ProjectResource> project, string 
 	public string ProbePath { get; set; } = probePath ?? throw new ArgumentNullException(nameof(probePath));
 }
 
-internal class HealthChecksUILifecycleHook(DistributedApplicationExecutionContext executionContext) : IDistributedApplicationLifecycleHook
+internal sealed class HealthChecksUIEventingSubscriber : IDistributedApplicationEventingSubscriber
 {
 	private const string HEALTHCHECKSUI_URLS = "HEALTHCHECKSUI_URLS";
 
-	public Task BeforeStartAsync(DistributedApplicationModel appModel, CancellationToken cancellationToken = default)
+	public Task SubscribeAsync(
+		IDistributedApplicationEventing eventing,
+		DistributedApplicationExecutionContext executionContext,
+		CancellationToken cancellationToken)
 	{
-		// Configure each project referenced by a Health Checks UI resource
+		DistributedApplicationModel? appModel = null;
+		eventing.Subscribe<BeforeStartEvent>((@event, _) =>
+		{
+			appModel = @event.Model;
+			ConfigureMonitoredProjects(appModel, executionContext);
+
+			if (executionContext.IsPublishMode)
+			{
+				ConfigureHealthChecksUIContainers(appModel.Resources, isPublishing: true);
+			}
+
+			return Task.CompletedTask;
+		});
+
+		if (!executionContext.IsPublishMode)
+		{
+			eventing.Subscribe<ResourceEndpointsAllocatedEvent>((@event, _) =>
+			{
+				var model = appModel ?? throw new InvalidOperationException(
+					"HealthChecksUI resources cannot be configured before the AppHost model is available.");
+				ConfigureHealthChecksUIContainers(
+					model.Resources,
+					isPublishing: false,
+					allocatedResource: @event.Resource);
+				return Task.CompletedTask;
+			});
+		}
+
+		return Task.CompletedTask;
+	}
+
+	private static void ConfigureMonitoredProjects(
+		DistributedApplicationModel appModel,
+		DistributedApplicationExecutionContext executionContext)
+	{
 		var healthChecksUIResources = appModel.Resources.OfType<HealthChecksUIResource>();
 
 		foreach (var healthChecksUIResource in healthChecksUIResources)
@@ -79,8 +118,6 @@ internal class HealthChecksUILifecycleHook(DistributedApplicationExecutionContex
 			foreach (var monitoredProject in healthChecksUIResource.MonitoredProjects)
 			{
 				var project = monitoredProject.Project;
-
-				// Add the health check endpoint if it doesn't exist
 				var healthChecksEndpoint = project.GetEndpoint(monitoredProject.EndpointName);
 				if (!healthChecksEndpoint.Exists)
 				{
@@ -88,9 +125,6 @@ internal class HealthChecksUILifecycleHook(DistributedApplicationExecutionContex
 					Debug.Assert(healthChecksEndpoint.Exists, "The health check endpoint should exist after adding it.");
 				}
 
-				// Set environment variable to configure the URLs the health check endpoint is accessible from.
-				// In Aspire 13+, expression-based resolution handles network context (container vs host)
-				// automatically, so manual container host URL construction is no longer needed.
 				project.WithEnvironment(context =>
 				{
 					var probePath = monitoredProject.ProbePath.TrimStart('/');
@@ -99,23 +133,12 @@ internal class HealthChecksUILifecycleHook(DistributedApplicationExecutionContex
 				});
 			}
 		}
-
-		if (executionContext.IsPublishMode)
-		{
-			ConfigureHealthChecksUIContainers(appModel.Resources, isPublishing: true);
-		}
-
-		return Task.CompletedTask;
 	}
 
-	public Task AfterEndpointsAllocatedAsync(DistributedApplicationModel appModel, CancellationToken cancellationToken = default)
-	{
-		ConfigureHealthChecksUIContainers(appModel.Resources, isPublishing: false);
-
-		return Task.CompletedTask;
-	}
-
-	private static void ConfigureHealthChecksUIContainers(IResourceCollection resources, bool isPublishing)
+	private static void ConfigureHealthChecksUIContainers(
+		IResourceCollection resources,
+		bool isPublishing,
+		IResource? allocatedResource = null)
 	{
 		var healhChecksUIResources = resources.OfType<HealthChecksUIResource>();
 
@@ -128,6 +151,12 @@ internal class HealthChecksUILifecycleHook(DistributedApplicationExecutionContex
 			for (var i = 0; i < monitoredProjects.Count; i++)
 			{
 				var monitoredProject = monitoredProjects[i];
+				if (allocatedResource is not null &&
+					!ReferenceEquals(monitoredProject.Project.Resource, allocatedResource))
+				{
+					continue;
+				}
+
 				var healthChecksEndpoint = monitoredProject.Project.GetEndpoint(monitoredProject.EndpointName);
 
 				// Set health check name
@@ -168,7 +197,7 @@ public static class HealthChecksUIExtensions
 			string name,
 			int? port = null)
 	{
-		builder.Services.TryAddLifecycleHook<HealthChecksUILifecycleHook>();
+		builder.Services.TryAddEventingSubscriber<HealthChecksUIEventingSubscriber>();
 
 		var resource = new HealthChecksUIResource(name);
 
@@ -193,7 +222,7 @@ public static class HealthChecksUIExtensions
 	/// <returns>The resource builder.</returns>
 	public static IResourceBuilder<HealthChecksUIResource> WithReference(
 			this IResourceBuilder<HealthChecksUIResource> builder,
-			IResourceBuilder<ProjectResource> project,
+			IResourceBuilder<DotnetProjectResource> project,
 			string endpointName = HealthChecksUIDefaults.EndpointName,
 			string probePath = HealthChecksUIDefaults.ProbePath)
 	{

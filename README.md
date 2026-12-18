@@ -2,7 +2,7 @@
 
 Come learn all about [Aspire](https://aspire.dev/), a cloud ready stack for building observable, production ready, distributed applications.​ Aspire can be added to any application regardless of the size and scale to help you build better applications faster.​
 
-This workshop uses **Aspire 13** and requires the **.NET 10 LTS SDK**.
+The completed solution uses **Aspire 17** and requires the **.NET 10 LTS SDK**.
 
 Aspire streamlines app development with:
 
@@ -91,6 +91,43 @@ To begin the workshop:
 1. Navigate to the `start` folder
 2. Open the solution file `MyWeatherHub.sln`
 3. Follow the instructions in [Module 1: Setup & Installation](./workshop/1-setup.md)
+
+### Aspire 17 completed-solution reference
+
+The `complete/` solution is the Aspire 17 reference implementation:
+
+- Aspire packages and the .NET AppHost integration: `17.0.2`
+- Aspire CLI bundle: `17.0.2`
+- .NET SDK: .NET 10 LTS, selected by [`global.json`](./global.json)
+- AppHost project: plain `Microsoft.NET.Sdk` with `<IsAspireHost>true</IsAspireHost>`
+- .NET project resources: `builder.AddDotnetProject("name", "../Path/Project.csproj")`
+- Redis integration: `17.0.2`; verified with the `redis:8.10` image
+- PostgreSQL integration: `17.0.2`; pinned to the `postgres:17.6` image to preserve the existing data-volume layout
+
+The AppHost pins PostgreSQL to `17.6`, matching the default image used by the previous Aspire 13.1 integration, so upgrading Aspire does not silently switch existing data volumes to PostgreSQL 18's new data-directory layout. `WithDataVolume(isReadOnly: false)` preserves data across normal restarts. To intentionally move to PostgreSQL 18 or later, back up the database and use PostgreSQL's supported major-version migration procedure (such as dump/restore or `pg_upgrade`) into a new volume. Do not remove or recreate the default volume during a routine upgrade; only reset it when explicitly choosing disposable data.
+
+Start the completed app from the repository root:
+
+```powershell
+cd complete
+aspire run
+```
+
+The dashboard and resource endpoints are reported by the Aspire CLI. The API health endpoint and the frontend endpoints can also be accessed through the URLs reported in `aspire describe`.
+
+Build and test commands:
+
+```powershell
+cd complete
+dotnet build MyWeatherHub.sln
+dotnet test IntegrationTests
+```
+
+The integration test project is also aligned to Aspire `17.0.2`. Container-backed tests wait for resources to become healthy before issuing HTTP requests and use a temporary PostgreSQL container without attaching the AppHost's persistent data volume. The environment-variable test uses `ExecutionConfigurationBuilder`. Run Docker and stop any existing `aspire run` AppHost before the full test run.
+
+### Aspire 17 compatibility exceptions
+
+- The GitHub Models integration remains on `Aspire.Hosting.GitHub.Models 13.1.0` and is intentionally outside this migration; newer package versions have not been validated here and should be handled by the separate AI integration issue. The Azure AI Inference, Microsoft.Extensions.AI, and OpenAI package lines are also intentionally unchanged.
 
 ## Demo data
 
