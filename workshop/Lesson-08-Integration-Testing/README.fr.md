@@ -260,6 +260,6 @@ Nos tests ont vérifié trois aspects critiques de l'application distribuée :
 
 Pour une plongée plus approfondie dans les tests avec Aspire, incluant une vidéo explicative, consultez l'article de blog [Getting started with testing and Aspire](https://devblogs.microsoft.com/dotnet/getting-started-with-testing-and-dotnet-aspire/).
 
-Maintenant, apprenons sur les options de déploiement lors de l'utilisation de Aspire.
+Maintenant, apprenons sur les options de déploiement lors de l'utilisation d'Aspire.
 
 **Suivant** : [Module #9 : Déploiement](../Lesson-09-Deployment/README.md)
