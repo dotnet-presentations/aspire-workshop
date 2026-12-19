@@ -73,7 +73,7 @@ Aspire 通过以下方式简化了应用程序的开发:
 1. [Azure 集成](./workshop/Lesson-11-Azure-Integrations/README.md)
 1. [自定义命令](./workshop/Lesson-12-Custom-Commands/README.md)
 1. [健康检查](./workshop/Lesson-13-HealthChecks/README.md)
-1. [GitHub Models 集成](./workshop/Lesson-14-GitHub-Models-Integration/README.md)
+1. [Microsoft Foundry 集成](./workshop/Lesson-14-GitHub-Models-Integration/README.md)
 1. [Docker 集成](./workshop/Lesson-15-Docker-Integration/README.md)
 
 此研讨会的完整[幻灯片](./workshop/AspireWorkshop.pptx)可供使用。

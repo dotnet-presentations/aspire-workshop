@@ -77,7 +77,7 @@ This workshop is broken down into 15 modules (estimated completion time: 4-6 hou
 1. [Azure Integrations](./workshop/Lesson-11-Azure-Integrations/README.md)
 1. [Custom Commands](./workshop/Lesson-12-Custom-Commands/README.md)
 1. [Health Checks](./workshop/Lesson-13-HealthChecks/README.md)
-1. [GitHub Models Integration](./workshop/Lesson-14-GitHub-Models-Integration/README.md)
+1. [Microsoft Foundry Integration](./workshop/Lesson-14-GitHub-Models-Integration/README.md)
 1. [Docker Integration](./workshop/Lesson-15-Docker-Integration/README.md)
 
 A full [slide deck](./workshop/AspireWorkshop.pptx) is available for this workshop.
@@ -127,7 +127,7 @@ The integration test project is also aligned to Aspire `17.0.2`. Container-backe
 
 ### Aspire 17 compatibility exceptions
 
-- The GitHub Models integration remains on `Aspire.Hosting.GitHub.Models 13.1.0` and is intentionally outside this migration; newer package versions have not been validated here and should be handled by the separate AI integration issue. The Azure AI Inference, Microsoft.Extensions.AI, and OpenAI package lines are also intentionally unchanged.
+- Microsoft Foundry is accessed through `Aspire.Hosting.Foundry` 17.0.2-preview.1.26615.6 and `Aspire.Azure.AI.Extensions.OpenAI` 17.0.2-preview.1.26615.6. The discontinued GitHub Models and Azure AI Inference integrations are not used.
 
 ## Demo data
 

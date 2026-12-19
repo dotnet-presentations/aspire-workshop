@@ -85,7 +85,7 @@ The `workshop/` folder contains 15 modules covering:
 11. Azure Integrations
 12. Custom Commands
 13. Health Checks
-14. GitHub Models Integration
+14. Microsoft Foundry Integration
 15. Docker Integration
 
 ## Common Development Tasks
@@ -119,7 +119,7 @@ The `workshop/` folder contains 15 modules covering:
 - **Aspire 13** in the checked-in AppHosts for orchestration and observability
 - **Redis** for caching (complete solution)
 - **PostgreSQL** for database (complete solution)
-- **GitHub Models** for AI integration (complete solution)
+- **Microsoft Foundry** for AI integration (complete solution)
 - **Docker** for containerized resources
 
 ## Critical Timing Notes
