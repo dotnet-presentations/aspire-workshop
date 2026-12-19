@@ -8,7 +8,7 @@
     <UserSecretsId>23eb7bf1-476d-4f58-9d5c-f8369a94f289</UserSecretsId>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="Aspire.Hosting.GitHub.Models" Version="13.1.0" />
+    <PackageReference Include="Aspire.Hosting.Foundry" Version="17.0.2-preview.1.26615.6" />
     <PackageReference Include="Aspire.Hosting.PostgreSQL" Version="13.1.0" />
     <PackageReference Include="Aspire.Hosting.Redis" Version="13.1.0" />
   </ItemGroup>

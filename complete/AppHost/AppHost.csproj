@@ -11,7 +11,7 @@
   <ItemGroup>
     <PackageReference Include="Aspire.Hosting.AppHost" Version="17.0.2" />
     <PackageReference Include="Aspire.Hosting.Dotnet" Version="17.0.2" />
-    <PackageReference Include="Aspire.Hosting.GitHub.Models" Version="13.1.0" />
+    <PackageReference Include="Aspire.Hosting.Foundry" Version="17.0.2-preview.1.26615.6" />
     <PackageReference Include="Aspire.Hosting.PostgreSQL" Version="17.0.2" />
     <PackageReference Include="Aspire.Hosting.Redis" Version="17.0.2" />
     <PackageReference Include="Microsoft.Extensions.Validation" Version="10.0.16" />

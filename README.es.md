@@ -73,7 +73,7 @@ El taller se divide en 15 módulos (tiempo estimado de completación: 4-6 horas)
 1. [Integraciones de Azure](./workshop/Lesson-11-Azure-Integrations/README.md)
 1. [Comandos personalizados](./workshop/Lesson-12-Custom-Commands/README.md)
 1. [Comprobaciones de salud](./workshop/Lesson-13-HealthChecks/README.md)
-1. [Integración de GitHub Models](./workshop/Lesson-14-GitHub-Models-Integration/README.md)
+1. [Integración de Microsoft Foundry](./workshop/Lesson-14-GitHub-Models-Integration/README.md)
 1. [Integración de Docker](./workshop/Lesson-15-Docker-Integration/README.md)
 
 Un conjunto completo de [diapositivas](./workshop/AspireWorkshop.pptx) está disponible para este taller.

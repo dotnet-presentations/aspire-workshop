@@ -53,7 +53,7 @@ Aspire는 앱 개발을 다음과 같이 간소화합니다:
 1. [Azure 통합](./workshop/Lesson-11-Azure-Integrations/README.md)
 1. [사용자 지정 명령](./workshop/Lesson-12-Custom-Commands/README.md)
 1. [상태 확인](./workshop/Lesson-13-HealthChecks/README.md)
-1. [GitHub Models 통합](./workshop/Lesson-14-GitHub-Models-Integration/README.md)
+1. [Microsoft Foundry 통합](./workshop/Lesson-14-GitHub-Models-Integration/README.md)
 1. [Docker 통합](./workshop/Lesson-15-Docker-Integration/README.md)
 
 이 워크샵을 위한 전체 [슬라이드 데크](./workshop/AspireWorkshop.pptx)를 사용할 수 있습니다.

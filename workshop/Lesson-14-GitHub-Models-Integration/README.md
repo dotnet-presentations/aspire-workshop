@@ -1,12 +1,12 @@
-# GitHub Models Integration with Aspire
+# Microsoft Foundry Integration with Aspire
 
 ## Introduction
 
-GitHub Models provides free access to AI models directly through GitHub, making it easy to integrate AI capabilities into your applications without requiring separate API keys or cloud accounts. In this module, we'll integrate GitHub Models with our Weather Hub application to enhance the weather forecast experience with AI-powered background selection.
+Microsoft Foundry provides managed access to foundation models through Azure AI infrastructure. In this module, you'll integrate a Foundry project and model deployment with our Weather Hub application to enhance the weather forecast experience with AI-powered background selection.
 
-## 🤖 What are GitHub Models?
+## 🤖 What is Microsoft Foundry?
 
-GitHub Models offers free access to popular AI models including:
+Microsoft Foundry provides foundation models including:
 
 - **GPT-4o and GPT-4o mini** for chat completions
 - **Phi-3 models** for lightweight AI tasks
@@ -16,57 +16,80 @@ The integration uses your GitHub authentication, making it seamless for develope
 
 ### 📚 Helpful Resources
 
-Before we begin, here are some useful links to learn more about GitHub's AI offerings:
+Before we begin, see the **[Microsoft Foundry documentation](https://learn.microsoft.com/azure/ai-foundry/)** and **[Aspire Azure AI Foundry integration](https://aspire.dev/integrations/cloud/azure/azure-ai-foundry/azure-ai-foundry-host/)**.
 
-- **[GitHub Models Documentation](https://docs.github.com/en/github-models)** - Official documentation for GitHub Models
-- **[GitHub Models Marketplace](https://github.com/marketplace/models)** - Browse available AI models
-- **[GitHub Copilot](https://github.com/features/copilot)** - AI-powered code completion and chat
-- **[Getting Started with GitHub Models](https://github.blog/2024-08-01-github-models-a-new-generation-of-ai-engineers/)** - Blog post introducing GitHub Models
-- **[GitHub Models API Reference](https://docs.github.com/en/rest/models)** - API documentation for integrating with GitHub Models
-
-## 🛠️ Setting Up GitHub Models Integration
+## 🛠️ Setting Up Microsoft Foundry Integration
 
 ### Prerequisites
 
-1. A GitHub account
-1. Access to GitHub Models (currently in preview)
-1. Your GitHub personal access token with appropriate permissions
+1. An Azure subscription
+1. Permission to create a Foundry resource and deploy a model
+1. A Microsoft Entra login available to Aspire and the local application
+1. The Azure account granted the required Cognitive Services role
 
-### Step 1: Add GitHub Models Package to AppHost
+### Authenticate locally
 
-First, we need to add the GitHub Models integration package to the AppHost project using the Aspire CLI:
+Sign in to Azure with an identity that can access the Foundry project:
+
+```bash
+az login
+```
+
+Do not commit Azure keys, connection secrets, or account-specific endpoint values. The Foundry project resource supplies the endpoint and Aspire uses Microsoft Entra credentials for the local/runtime identity.
+
+If Azure identity or role access is missing, the application logs a setup diagnostic and falls back to a Cloudy forecast background. Invalid or insufficient credentials produce a provider authorization error; sign in again or add the required role and restart the AppHost.
+
+Configure the Azure provisioning values locally before starting the AppHost:
+
+```bash
+aspire secret set Azure:SubscriptionId "<subscription-id>"
+aspire secret set Azure:Location "<azure-region>"
+aspire secret set Azure:ResourceGroup "<resource-group-name>"
+```
+
+The subscription, location, and resource group are required when Foundry resources are provisioned in Azure. For an existing Foundry resource, use the project/resource options supported by `AddFoundry(...).AsExisting(...)` instead of provisioning a new resource.
+
+### Step 1: Add the Foundry Package to AppHost
+
+First, add the Microsoft Foundry hosting integration package to the AppHost project:
 
 1. Navigate to your project directory
 
-1. Use the Aspire CLI to add the GitHub Models hosting integration:
+1. Use the Aspire CLI to add the Microsoft Foundry hosting integration:
 
 ```bash
-aspire add github-models
+aspire add foundry
 ```
 
-This command will automatically add the `Aspire.Hosting.GitHub.Models` package reference to your AppHost project and restore packages.
+This command adds the `Aspire.Hosting.Foundry` package reference to your AppHost project and restores packages.
 
-### Step 2: Add GitHub Models to AppHost
+### Step 2: Add Foundry to AppHost
 
-Now let's add the GitHub Models integration to our AppHost project:
+Now add a Foundry project and model deployment:
 
 1. Open your `AppHost/AppHost.cs` file
-1. Add the GitHub Models integration:
+1. Add the Microsoft Foundry project and model deployment:
 
 ```csharp
+using Aspire.Hosting.Foundry;
+
 var builder = DistributedApplication.CreateBuilder(args);
 
 ...
 
-// Add GitHub Models integration
-var githubModel = builder.AddGitHubModel("chat-model", GitHubModel.OpenAI.OpenAIGPT4oMini);
+// Add Microsoft Foundry project and model deployment
+var foundry = builder.AddFoundry("foundry");
+var aiProject = foundry.AddProject("ai");
+var chat = aiProject.AddModelDeployment("chat", FoundryModel.OpenAI.Gpt5Mini);
 
 ...
 
 var web = builder.AddProject<Projects.MyWeatherHub>("myweatherhub")
     .WithReference(api)
     .WithReference(weatherDb)
-    .WithReference(githubModel) // Reference the GitHub model
+    .WithReference(foundry)
+    .WithReference(aiProject)
+    .WithReference(chat)
     .WaitFor(postgres)
     .WithExternalHttpEndpoints();
 ```
@@ -79,9 +102,9 @@ Add the necessary NuGet packages to your MyWeatherHub project:
 1. Add the following package references:
 
 ```xml
-<PackageReference Include="Aspire.Azure.AI.Inference" Version="13.1.2-preview.1.26125.13" />
-<PackageReference Include="Microsoft.Extensions.AI" Version="10.4.0" />
-<PackageReference Include="Microsoft.Extensions.AI.OpenAI" Version="10.4.0" />
+<PackageReference Include="Aspire.Azure.AI.Extensions.OpenAI" Version="17.0.2-preview.1.26615.6" />
+<PackageReference Include="Microsoft.Extensions.AI" Version="10.10.0" />
+<PackageReference Include="Microsoft.Extensions.AI.OpenAI" Version="10.10.1" />
 ```
 
 ### Step 4: Configure AI Services in MyWeatherHub
@@ -100,9 +123,9 @@ builder.Services.AddHttpClient<NwsManager>(client =>
     client.BaseAddress = new("https+http://api");
 });
 
-// Add GitHub Models chat client
-builder.AddAzureChatCompletionsClient("chat-model")
-       .AddChatClient();
+// Add Microsoft Foundry project chat client
+builder.AddAzureProjectOpenAIClient("ai")
+       .AddChatClient("chat");
 
 // Register the ForecastSummarizer service
 builder.Services.AddScoped<ForecastSummarizer>();
@@ -129,7 +152,7 @@ using Microsoft.Extensions.AI;
 
 namespace MyWeatherHub;
 
-public class ForecastSummarizer(IChatClient chatClient)
+public class ForecastSummarizer(IChatClient chatClient, ILogger<ForecastSummarizer> logger)
 {
     public async Task<string> SummarizeForecastAsync(string forecasts)
     {
@@ -142,25 +165,33 @@ public class ForecastSummarizer(IChatClient chatClient)
             The forecast is: {forecasts}
             """;
 
-        var response = await chatClient.GetResponseAsync(prompt);
-
-        // Look for one of the four values in the response
-        if (string.IsNullOrEmpty(response.Text))
+        try
         {
-            return "Cloudy"; // Default fallback
+            var response = await chatClient.GetResponseAsync(prompt);
+
+            if (string.IsNullOrEmpty(response.Text))
+            {
+                logger.LogWarning("Microsoft Foundry returned an empty response for the forecast summary.");
+                return "Cloudy";
+            }
+
+            var condition = response.Text switch
+            {
+                string s when s.Contains("Snowy", StringComparison.OrdinalIgnoreCase) => "Snowy",
+                string s when s.Contains("Rainy", StringComparison.OrdinalIgnoreCase) => "Rainy",
+                string s when s.Contains("Cloudy", StringComparison.OrdinalIgnoreCase) => "Cloudy",
+                string s when s.Contains("Sunny", StringComparison.OrdinalIgnoreCase) => "Sunny",
+                string s when s.Contains("Clear", StringComparison.OrdinalIgnoreCase) => "Sunny",
+                _ => "Cloudy"
+            };
+
+            return condition;
         }
-
-        var condition = response.Text switch
+        catch (Exception ex)
         {
-            string s when s.Contains("Snowy", StringComparison.OrdinalIgnoreCase) => "Snowy",
-            string s when s.Contains("Rainy", StringComparison.OrdinalIgnoreCase) => "Rainy", 
-            string s when s.Contains("Cloudy", StringComparison.OrdinalIgnoreCase) => "Cloudy",
-            string s when s.Contains("Sunny", StringComparison.OrdinalIgnoreCase) => "Sunny",
-            string s when s.Contains("Clear", StringComparison.OrdinalIgnoreCase) => "Sunny",
-            _ => "Cloudy" // Default fallback
-        };
-
-        return condition;
+            logger.LogError(ex, "Microsoft Foundry could not summarize the forecast. Verify Azure login and Cognitive Services access.");
+            return "Cloudy";
+        }
     }
 }
 ```
@@ -257,7 +288,7 @@ Each folder contains multiple background images that the AI will randomly select
 
 ## 🧪 Testing the Integration
 
-1. **Set up GitHub Models access**: Ensure your GitHub token has access to GitHub Models
+1. **Set up Microsoft Foundry access**: Sign in to Azure and grant the runtime identity access to the Foundry project
 1. **Run the application**: Use `dotnet run` or the Aspire dashboard
 1. **Test AI integration**: Select different weather zones and observe:
    - The AI analyzing weather forecasts
@@ -291,7 +322,7 @@ var prompt = $"""
 The implementation includes robust error handling:
 
 - Default to "Cloudy" background if AI fails
-- Graceful degradation when GitHub Models is unavailable
+- Graceful degradation when Microsoft Foundry is unavailable
 - Logging for debugging AI responses
 
 ### Performance Considerations
@@ -302,7 +333,7 @@ The implementation includes robust error handling:
 
 ## 🔍 Monitoring and Observability
 
-The GitHub Models integration will appear in your Aspire dashboard:
+The Microsoft Foundry resources will appear in your Aspire dashboard:
 
 - Monitor AI model usage and response times
 - View connection status and health
@@ -310,7 +341,7 @@ The GitHub Models integration will appear in your Aspire dashboard:
 
 ## Next Steps
 
-Now that you have GitHub Models integrated:
+Now that you have Microsoft Foundry integrated:
 
 1. **Experiment with different models** - Try other available models for different use cases
 1. **Add more AI features** - Consider adding weather recommendations or alerts
@@ -319,7 +350,7 @@ Now that you have GitHub Models integrated:
 
 ## 🤖 Agentic Development with Aspire
 
-In this module, you added AI as a *feature* of your app. But Aspire 13.1 also makes AI your *development partner*. While GitHub Models powers your weather backgrounds, the Aspire **agentic development** workflow lets AI assistants operate on your entire running system.
+In this module, you added AI as a *feature* of your app. Aspire also makes AI your *development partner*. While Microsoft Foundry powers your weather backgrounds, the Aspire **agentic development** workflow lets AI assistants operate on your entire running system.
 
 ### From Copilot to Co-Developer
 
@@ -389,7 +420,7 @@ Then open your AI assistant and start asking questions about your running system
 ### The Bigger Picture
 
 The combination of:
-- **GitHub Models** (this module) — AI as an application *feature*
+- **Microsoft Foundry** (this module) — AI as an application *feature*
 - **Aspire MCP** ([Module #6](../Lesson-06-Telemetry/README.md)) — AI as a development *tool*
 - **Custom Commands** ([Module #12](../Lesson-12-Custom-Commands/README.md)) — Scriptable dashboard operations the agent can invoke
 
@@ -403,7 +434,7 @@ The combination of:
 
 ## Congratulations! 🎉
 
-You've successfully integrated GitHub Models with your Aspire application! You now have AI-powered weather background selection that enhances the user experience with intelligent, dynamic visuals.
+You've successfully integrated Microsoft Foundry with your Aspire application! You now have AI-powered weather background selection that enhances the user experience with intelligent, dynamic visuals.
 
 Throughout this workshop, you've learned how to build, configure, and enhance cloud-native applications using Aspire. You now have the skills to create resilient, observable, and scalable distributed applications with AI capabilities.
 

@@ -7,7 +7,7 @@ You are an intelligent developer validating this Aspire workshop. You will step 
 
 You will create a markdown file documenting your progress and any issues encountered. Include a section for recommended documentation improvements for any modules that were unclear or required assumptions.
 
-Scope note (important): This prompt intentionally excludes modules 10–15, including GitHub Models integration and Docker integration. Do not test or modify AI provider setup, MCP servers, or GitHub Models. Only validate modules 1–9.
+Scope note (important): This prompt intentionally excludes modules 10–15, including Microsoft Foundry integration and Docker integration. Do not test or modify AI provider setup, MCP servers, or Microsoft Foundry. Only validate modules 1–9.
 
 ## Purposes of this testing procedure
 
@@ -204,7 +204,7 @@ cd ..
 
 ## Out-of-scope for this prompt
 
-- GitHub Models integration (workshop module 14)
+- Microsoft Foundry integration (workshop module 14)
 - Docker integration (module 15)
 - Any MCP server creation/publishing workflows
 - AI chat templates, vector stores, Qdrant, or related JavaScript assets
@@ -242,11 +242,11 @@ Focus exclusively on modules 1–9 in this repository.
 ### Open questions (need answers before proceeding)
 
 - [ ] Cross-cutting (AI dependency present in complete): The `complete` solution wires an AI chat client:
-  - `complete/AppHost/Program.cs` defines `builder.AddGitHubModel("chat-model", "gpt-4o-mini")`.
-  - `complete/MyWeatherHub/Program.cs` configures `AddAzureChatCompletionsClient("chat-model").AddChatClient()`.
+  - `complete/AppHost/Program.cs` defines a Microsoft Foundry project and model deployment.
+  - `complete/MyWeatherHub/Program.cs` configures `AddAzureProjectOpenAIClient("ai").AddChatClient("chat")`.
   - `complete/MyWeatherHub/ForecastSummarizer.cs` uses `IChatClient` to summarize text.
   - `complete/MyWeatherHub/Components/Pages/Home.razor` calls the summarizer after retrieving a forecast.
-  This likely requires credentials (GitHub Models or Azure AI) and conflicts with the statement that modules 1–8 require no secrets. Without credentials, selecting a zone will attempt to call the model and can fail. Proposals:
+  This likely requires Azure credentials and conflicts with the statement that modules 1–8 require no secrets. Without Azure access, selecting a zone will attempt to call the model and can fail. Proposals:
   - Add a guard/fallback in `ForecastSummarizer` (and/or caller) to gracefully skip summarization if the chat client isn't configured, or
   - Document optional environment variable setup for Module 14 (out of scope here) and instruct testers to avoid the summarization path when validating modules 1–9, or
   - Provide a feature flag to disable summarization for modules 1–9.

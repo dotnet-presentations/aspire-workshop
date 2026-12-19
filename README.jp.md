@@ -51,7 +51,7 @@ Aspire はアプリケーションの開発を効率化します。
 1. [Azure 統合](./workshop/Lesson-11-Azure-Integrations/README.md)
 1. [カスタムコマンド](./workshop/Lesson-12-Custom-Commands/README.md)
 1. [ヘルスチェック](./workshop/Lesson-13-HealthChecks/README.md)
-1. [GitHub Models 統合](./workshop/Lesson-14-GitHub-Models-Integration/README.md)
+1. [Microsoft Foundry 統合](./workshop/Lesson-14-GitHub-Models-Integration/README.md)
 1. [Docker 統合](./workshop/Lesson-15-Docker-Integration/README.md)
 
 このワークショップの完全な[スライド](./workshop/AspireWorkshop.pptx)を利用できます。

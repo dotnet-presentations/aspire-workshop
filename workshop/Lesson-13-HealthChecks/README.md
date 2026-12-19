@@ -232,4 +232,4 @@ Adding health checks endpoints to applications in non-development environments h
 
 > NOTE: We strongly recommend adding caching, timeouts, and security to all of your healthchecks endpoints and user interfaces before publishing them to the public internet.  The sample as demonstrated here is not recommended for production use.  Consult the links above for more information about securing health check endpoints.
 
-**Next**: [Module #14 - GitHub Models Integration with Aspire](../Lesson-14-GitHub-Models-Integration/README.md)
+**Next**: [Module #14 - Microsoft Foundry Integration with Aspire](../Lesson-14-GitHub-Models-Integration/README.md)

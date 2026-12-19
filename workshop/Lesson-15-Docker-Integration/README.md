@@ -51,6 +51,8 @@ Let's add IT-Tools as a Docker container to our AppHost project:
 2. Add the IT-Tools container integration:
 
 ```csharp
+using Aspire.Hosting.Foundry;
+
 var builder = DistributedApplication.CreateBuilder(args);
 
 ...
@@ -60,15 +62,19 @@ var itTools = builder.AddContainer("it-tools", "corentinth/it-tools")
     .WithHttpEndpoint(targetPort: 80)
     .WithExternalHttpEndpoints();
 
-// Add GitHub Models integration (from previous module)
-var githubModel = builder.AddGitHubModel("chat-model", "gpt-4o-mini");
+// Add Microsoft Foundry project and model deployment
+var foundry = builder.AddFoundry("foundry");
+var aiProject = foundry.AddProject("ai");
+var chat = aiProject.AddModelDeployment("chat", FoundryModel.OpenAI.Gpt5Mini);
 
 ...
 
 var web = builder.AddProject<Projects.MyWeatherHub>("myweatherhub")
     .WithReference(api)
     .WithReference(weatherDb)
-    .WithReference(githubModel)
+    .WithReference(foundry)
+    .WithReference(aiProject)
+    .WithReference(chat)
     .WithReference(itTools) // Reference IT-Tools container
     .WaitFor(postgres)
     .WithExternalHttpEndpoints();
@@ -286,4 +292,4 @@ You've successfully integrated Docker containers into your Aspire application! Y
 
 This powerful capability allows you to build comprehensive development environments that include all the tools and services your team needs.
 
-**Previous**: [Module #14 - GitHub Models Integration](../Lesson-14-GitHub-Models-Integration/README.md)
+**Previous**: [Module #14 - Microsoft Foundry Integration](../Lesson-14-GitHub-Models-Integration/README.md)

@@ -1,4 +1,4 @@
-using Aspire.Hosting.GitHub;
+using Aspire.Hosting.Foundry;
 
 var builder = DistributedApplication.CreateBuilder(args);
 
@@ -25,13 +25,17 @@ var itTools = builder.AddContainer("it-tools", "corentinth/it-tools")
 	.WithHttpEndpoint(8090, 80)
 	.WithExternalHttpEndpoints();
 
-// Add GitHub Models integration
-var githubModel = builder.AddGitHubModel("chat-model", GitHubModel.OpenAI.OpenAIGpt41Mini);
+// Add Microsoft Foundry project and model deployment
+var foundry = builder.AddFoundry("foundry");
+var aiProject = foundry.AddProject("ai");
+var chat = aiProject.AddModelDeployment("chat", FoundryModel.OpenAI.Gpt5Mini);
 
 var web = builder.AddProject<Projects.MyWeatherHub>("myweatherhub")
 								 .WithReference(api)
 								 .WithReference(weatherDb)
-								 .WithReference(githubModel)
+								 .WithReference(foundry)
+								 .WithReference(aiProject)
+								 .WithReference(chat)
 								 .WaitFor(postgres)
 								 .WithExternalHttpEndpoints();
 
