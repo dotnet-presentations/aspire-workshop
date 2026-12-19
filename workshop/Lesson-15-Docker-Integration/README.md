@@ -51,6 +51,8 @@ Let's add IT-Tools as a Docker container to our AppHost project:
 2. Add the IT-Tools container integration:
 
 ```csharp
+using Aspire.Hosting.Foundry;
+
 var builder = DistributedApplication.CreateBuilder(args);
 
 ...

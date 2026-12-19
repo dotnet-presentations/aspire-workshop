@@ -71,6 +71,8 @@ Now add a Foundry project and model deployment:
 1. Add the Microsoft Foundry project and model deployment:
 
 ```csharp
+using Aspire.Hosting.Foundry;
+
 var builder = DistributedApplication.CreateBuilder(args);
 
 ...
@@ -163,25 +165,33 @@ public class ForecastSummarizer(IChatClient chatClient, ILogger<ForecastSummariz
             The forecast is: {forecasts}
             """;
 
-        var response = await chatClient.GetResponseAsync(prompt);
-
-        // Look for one of the four values in the response
-        if (string.IsNullOrEmpty(response.Text))
+        try
         {
-            return "Cloudy"; // Default fallback
+            var response = await chatClient.GetResponseAsync(prompt);
+
+            if (string.IsNullOrEmpty(response.Text))
+            {
+                logger.LogWarning("Microsoft Foundry returned an empty response for the forecast summary.");
+                return "Cloudy";
+            }
+
+            var condition = response.Text switch
+            {
+                string s when s.Contains("Snowy", StringComparison.OrdinalIgnoreCase) => "Snowy",
+                string s when s.Contains("Rainy", StringComparison.OrdinalIgnoreCase) => "Rainy",
+                string s when s.Contains("Cloudy", StringComparison.OrdinalIgnoreCase) => "Cloudy",
+                string s when s.Contains("Sunny", StringComparison.OrdinalIgnoreCase) => "Sunny",
+                string s when s.Contains("Clear", StringComparison.OrdinalIgnoreCase) => "Sunny",
+                _ => "Cloudy"
+            };
+
+            return condition;
         }
-
-        var condition = response.Text switch
+        catch (Exception ex)
         {
-            string s when s.Contains("Snowy", StringComparison.OrdinalIgnoreCase) => "Snowy",
-            string s when s.Contains("Rainy", StringComparison.OrdinalIgnoreCase) => "Rainy", 
-            string s when s.Contains("Cloudy", StringComparison.OrdinalIgnoreCase) => "Cloudy",
-            string s when s.Contains("Sunny", StringComparison.OrdinalIgnoreCase) => "Sunny",
-            string s when s.Contains("Clear", StringComparison.OrdinalIgnoreCase) => "Sunny",
-            _ => "Cloudy" // Default fallback
-        };
-
-        return condition;
+            logger.LogError(ex, "Microsoft Foundry could not summarize the forecast. Verify Azure login and Cognitive Services access.");
+            return "Cloudy";
+        }
     }
 }
 ```
